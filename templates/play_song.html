@@ -1,0 +1,722 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+    :root {
+        --bg-primary: #0a0a0a;
+        --bg-secondary: #1a1a1a;
+        --bg-card: #252525;
+        --bg-card-hover: #2a2a2a;
+        --accent-primary: #1db954;
+        --accent-secondary: #1ed760;
+        --text-primary: #ffffff;
+        --text-secondary: #b3b3b3;
+        --text-muted: #6b7280;
+        --border-color: #333333;
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+        --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.5);
+        --orange-accent: #ff5500;
+        --orange-hover: #ff6b1a;
+    }
+
+    .song-container {
+        background: linear-gradient(135deg, var(--bg-primary) 0%, #1a1a2e 100%);
+        min-height: calc(100vh - 70px);
+        padding: 0;
+    }
+
+    /* SoundCloud-inspired header */
+    .song-header {
+        background: linear-gradient(135deg, rgba(255, 85, 0, 0.1) 0%, rgba(29, 185, 84, 0.05) 100%);
+        padding: 30px 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .header-content {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: flex;
+        gap: 24px;
+        align-items: center;
+    }
+
+    .track-artwork {
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    .artwork-image {
+        width: 180px;
+        height: 180px;
+        border-radius: 12px;
+        object-fit: cover;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        transition: transform 0.3s ease;
+    }
+
+    .artwork-image:hover {
+        transform: scale(1.02);
+    }
+
+    .artwork-placeholder {
+        width: 180px;
+        height: 180px;
+        background: linear-gradient(135deg, #333, #555);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: var(--text-muted);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .track-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .track-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+        line-height: 1.2;
+    }
+
+    .track-artist {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .artist-link {
+        color: var(--orange-accent);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+    }
+
+    .artist-link:hover {
+        color: var(--orange-hover);
+        text-decoration: none;
+    }
+
+    .track-meta {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .control-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .play-button {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--orange-accent), var(--orange-hover));
+        border: none;
+        color: white;
+        font-size: 1.3rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 16px rgba(255, 85, 0, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .play-button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(255, 85, 0, 0.4);
+    }
+
+    .action-button {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: transparent;
+        border: 2px solid var(--border-color);
+        color: var(--text-secondary);
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .action-button:hover {
+        border-color: var(--orange-accent);
+        color: var(--orange-accent);
+        transform: scale(1.05);
+    }
+
+    .action-button.liked {
+        background: var(--orange-accent);
+        border-color: var(--orange-accent);
+        color: white;
+    }
+
+    /* Minimal waveform-inspired player */
+    .player-section {
+        background: rgba(26, 26, 26, 0.95);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border-color);
+        padding: 20px 0;
+    }
+
+    .player-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .audio-player {
+        width: 100%;
+        height: 60px;
+        background: var(--bg-card);
+        border-radius: 30px;
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+    }
+
+    .audio-player audio {
+        width: 100%;
+        height: 100%;
+        background: transparent;
+    }
+
+    /* Content layout */
+    .content-grid {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 40px 20px;
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 40px;
+    }
+
+    .main-content {
+        min-width: 0;
+    }
+
+    .sidebar {
+        background: rgba(37, 37, 37, 0.6);
+        backdrop-filter: blur(20px);
+        border-radius: 16px;
+        padding: 24px;
+        border: 1px solid var(--border-color);
+        height: fit-content;
+        position: sticky;
+        top: 100px;
+    }
+
+    /* Minimal comments */
+    .comments-container {
+        background: rgba(37, 37, 37, 0.6);
+        backdrop-filter: blur(20px);
+        border-radius: 16px;
+        padding: 24px;
+        border: 1px solid var(--border-color);
+        margin-bottom: 30px;
+    }
+
+    .section-header {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .comment-composer {
+        background: var(--bg-secondary);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 24px;
+        border: 1px solid var(--border-color);
+    }
+
+    .comment-input {
+        width: 100%;
+        background: transparent;
+        border: none;
+        color: var(--text-primary);
+        font-size: 0.9rem;
+        resize: vertical;
+        min-height: 80px;
+        padding: 0;
+        outline: none;
+    }
+
+    .comment-input::placeholder {
+        color: var(--text-muted);
+    }
+
+    .comment-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .post-button {
+        background: var(--orange-accent);
+        border: none;
+        border-radius: 20px;
+        padding: 8px 20px;
+        color: white;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .post-button:hover {
+        background: var(--orange-hover);
+        transform: translateY(-1px);
+    }
+
+    .comment {
+        display: flex;
+        gap: 12px;
+        padding: 16px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .comment:last-child {
+        border-bottom: none;
+    }
+
+    .comment-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--orange-accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 0.8rem;
+        flex-shrink: 0;
+    }
+
+    .comment-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .comment-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+    }
+
+    .comment-author {
+        font-weight: 500;
+        color: var(--text-primary);
+        font-size: 0.85rem;
+    }
+
+    .comment-time {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+    }
+
+    .comment-text {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.4;
+        margin: 0;
+    }
+
+    /* Minimal sidebar */
+    .sidebar-section {
+        margin-bottom: 24px;
+    }
+
+    .sidebar-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 16px;
+    }
+
+    .related-track {
+        display: flex;
+        gap: 10px;
+        padding: 8px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        text-decoration: none;
+        margin-bottom: 8px;
+    }
+
+    .related-track:hover {
+        background: rgba(255, 255, 255, 0.05);
+        text-decoration: none;
+    }
+
+    .related-artwork {
+        width: 40px;
+        height: 40px;
+        border-radius: 6px;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    .related-placeholder {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #333, #555);
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+    }
+
+    .related-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .related-title {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        margin-bottom: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .related-artist {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    /* Lyrics section */
+    .lyrics-section {
+        background: rgba(37, 37, 37, 0.6);
+        backdrop-filter: blur(20px);
+        border-radius: 16px;
+        padding: 24px;
+        border: 1px solid var(--border-color);
+        margin-bottom: 30px;
+    }
+
+    .lyrics-content {
+        color: var(--text-secondary);
+        line-height: 1.8;
+        white-space: pre-wrap;
+        font-size: 0.9rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-muted);
+    }
+
+    .empty-icon {
+        font-size: 2.5rem;
+        margin-bottom: 12px;
+        opacity: 0.5;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .header-content {
+            flex-direction: column;
+            text-align: center;
+            gap: 16px;
+        }
+
+        .artwork-image,
+        .artwork-placeholder {
+            width: 140px;
+            height: 140px;
+        }
+
+        .track-title {
+            font-size: 1.8rem;
+        }
+
+        .content-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .sidebar {
+            position: static;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .header-content {
+            padding: 0 16px;
+        }
+
+        .artwork-image,
+        .artwork-placeholder {
+            width: 120px;
+            height: 120px;
+        }
+
+        .track-title {
+            font-size: 1.5rem;
+        }
+
+        .track-meta {
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .control-bar {
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="song-container">
+    <!-- SoundCloud-inspired Header -->
+    <div class="song-header">
+        <div class="header-content">
+            <div class="track-artwork">
+                {% if song.image %}
+                    <img src="{{ song.image.url }}" alt="{{ song.title }}" class="artwork-image">
+                {% else %}
+                    <div class="artwork-placeholder">🎵</div>
+                {% endif %}
+            </div>
+            
+            <div class="track-info">
+                <h1 class="track-title">{{ song.title }}</h1>
+                <div class="track-artist">
+                    by <a href="#" class="artist-link">{{ song.artist.username }}</a>
+                </div>
+                
+                <div class="track-meta">
+                    <div class="meta-item">
+                        <span>❤️</span>
+                        <span>{{ like_count }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span>💬</span>
+                        <span>{{ comments|length }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span>📅</span>
+                        <span>{{ song.created_at|date:"M j, Y" }}</span>
+                    </div>
+                </div>
+                
+                <div class="control-bar">
+                    <button class="play-button" onclick="togglePlay()" id="playBtn">
+                        ▶️
+                    </button>
+                    
+                    <form method="POST" style="display: inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="like_toggle" value="1">
+                        <button type="submit" class="action-button {% if is_liked %}liked{% endif %}">
+                            {% if is_liked %}❤️{% else %}🤍{% endif %}
+                        </button>
+                    </form>
+                    
+             
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Minimal Player -->
+    {% if song.audio %}
+        <div class="player-section">
+            <div class="player-container">
+                <div class="audio-player">
+                    <audio id="mainAudio" controls style="width: 100%; height: 100%;">
+                        <source src="{{ song.audio.url }}" type="audio/mpeg">
+                        Your browser does not support the audio element.
+                    </audio>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Content Grid -->
+    <div class="content-grid">
+        <div class="main-content">
+            <!-- Lyrics -->
+            {% if song.lyrics %}
+                <div class="lyrics-section">
+                    <div class="section-header">
+                        📝 Lyrics
+                    </div>
+                    <div class="lyrics-content">{{ song.lyrics }}</div>
+                </div>
+            {% endif %}
+
+            <!-- Comments -->
+            <div class="comments-container">
+                <div class="section-header">
+                    💬 Comments ({{ comments|length }})
+                </div>
+                
+                {% if user.is_authenticated %}
+                    <div class="comment-composer">
+                        <form method="POST">
+                            {% csrf_token %}
+                            <textarea name="content" class="comment-input" placeholder="Write a comment..." required></textarea>
+                            <div class="comment-actions">
+                                <button type="submit" name="comment_submit" class="post-button">
+                                    Post
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                {% else %}
+                    <div class="comment-composer" style="text-align: center; color: var(--text-secondary);">
+                        <p>Please <a href="{% url 'login' %}" style="color: var(--orange-accent);">login</a> to leave a comment.</p>
+                    </div>
+                {% endif %}
+                
+                <div class="comments-list">
+                    {% for comment in comments %}
+                        <div class="comment">
+                            <div class="comment-avatar">
+                                {{ comment.user.username|first|upper }}
+                            </div>
+                            <div class="comment-content">
+                                <div class="comment-header">
+                                    <span class="comment-author">{{ comment.user.username }}</span>
+                                    <span class="comment-time">{{ comment.created_at|date:"M j, Y g:i A" }}</span>
+                                </div>
+                                <p class="comment-text">{{ comment.content }}</p>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="empty-state">
+                            <div class="empty-icon">💭</div>
+                            <p>No comments yet. Be the first to share your thoughts!</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-title">More from {{ song.artist.username }}</div>
+                
+                {% for rsong in recommended_songs %}
+                    <a href="{% url 'play_song' rsong.id %}" class="related-track">
+                        {% if rsong.image %}
+                            <img src="{{ rsong.image.url }}" alt="{{ rsong.title }}" class="related-artwork">
+                        {% else %}
+                            <div class="related-placeholder">🎵</div>
+                        {% endif %}
+                        
+                        <div class="related-info">
+                            <div class="related-title">{{ rsong.title }}</div>
+                            <div class="related-artist">{{ rsong.created_at|date:"M j, Y" }}</div>
+                        </div>
+                    </a>
+                {% empty %}
+                    <div class="empty-state">
+                        <div class="empty-icon">🎼</div>
+                        <p style="font-size: 0.8rem;">No other tracks yet.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePlay() {
+        const audio = document.getElementById('mainAudio');
+        const playBtn = document.getElementById('playBtn');
+        
+        if (audio) {
+            if (audio.paused) {
+                audio.play();
+                playBtn.textContent = '⏸️';
+            } else {
+                audio.pause();
+                playBtn.textContent = '▶️';
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const audio = document.getElementById('mainAudio');
+        const playBtn = document.getElementById('playBtn');
+        
+        if (audio && playBtn) {
+            audio.addEventListener('play', function() {
+                playBtn.textContent = '⏸️';
+            });
+            
+            audio.addEventListener('pause', function() {
+                playBtn.textContent = '▶️';
+            });
+            
+            audio.addEventListener('ended', function() {
+                playBtn.textContent = '▶️';
+            });
+        }
+
+        // Smooth animations
+        const comments = document.querySelectorAll('.comment');
+        comments.forEach((comment, index) => {
+            comment.style.opacity = '0';
+            comment.style.transform = 'translateY(10px)';
+            
+            setTimeout(() => {
+                comment.style.transition = 'all 0.4s ease';
+                comment.style.opacity = '1';
+                comment.style.transform = 'translateY(0)';
+            }, index * 50);
+        });
+
+        // Auto-resize textarea
+        const textarea = document.querySelector('.comment-input');
+        if (textarea) {
+            textarea.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.max(80, this.scrollHeight) + 'px';
+            });
+        }
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suno 🎶</title>
+    <!-- Bootstrap CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-card: #252525;
+            --bg-card-hover: #2a2a2a;
+            --accent-primary: #1db954;
+            --accent-secondary: #1ed760;
+            --orange-accent: #ff5500;
+            --orange-hover: #ff6b1a;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --text-muted: #6b7280;
+            --border-color: #333333;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.5);
+            --navbar-height: 70px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #1a1a2e 100%);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Enhanced Navbar */
+        .navbar {
+            background: rgba(26, 26, 26, 0.95) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+            height: var(--navbar-height);
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--orange-accent), var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+            background: linear-gradient(135deg, var(--orange-hover), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-toggler {
+            border: none;
+            padding: 0.5rem;
+            background: var(--bg-card);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-toggler:hover {
+            background: var(--bg-card-hover);
+            transform: scale(1.05);
+        }
+
+        .navbar-toggler:focus {
+            box-shadow: 0 0 0 3px rgba(255, 85, 0, 0.2);
+        }
+
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 85, 0, 1%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='m4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+
+        .navbar-nav {
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-secondary) !important;
+            font-weight: 500;
+            padding: 0.75rem 1rem !important;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+            margin: 0 0.25rem;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary) !important;
+            background: rgba(255, 85, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .nav-link.active {
+            color: var(--orange-accent) !important;
+            background: rgba(255, 85, 0, 0.15);
+        }
+
+        /* Special styling for logout link */
+        .nav-link[href*="logout"] {
+            color: #ef4444 !important;
+        }
+
+        .nav-link[href*="logout"]:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171 !important;
+        }
+
+        /* Search Form Styling */
+        .search-form {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-left: 1rem;
+        }
+
+        .search-input {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 25px;
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            width: 250px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--orange-accent);
+            background: rgba(255, 85, 0, 0.05);
+            box-shadow: 0 0 0 3px rgba(255, 85, 0, 0.1);
+            color: var(--text-primary);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, var(--orange-accent), var(--orange-hover));
+            border: none;
+            border-radius: 20px;
+            color: white;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+            background: linear-gradient(135deg, var(--orange-hover), var(--orange-accent));
+        }
+
+        /* Clear search button */
+        .search-clear {
+            background: transparent !important;
+            border: 1px solid var(--border-color) !important;
+            color: var(--text-muted) !important;
+            border-radius: 50% !important;
+            width: 32px !important;
+            height: 32px !important;
+            padding: 0 !important;
+            margin-left: 0.5rem !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 0.8rem !important;
+            transition: all 0.3s ease !important;
+        }
+
+        .search-clear:hover {
+            border-color: var(--orange-accent) !important;
+            color: var(--orange-accent) !important;
+            background: rgba(255, 85, 0, 0.1) !important;
+        }
+
+        /* Main Content Container */
+        .main-content {
+            min-height: calc(100vh - var(--navbar-height));
+            padding: 0;
+        }
+
+        /* Enhanced Container */
+        .container {
+            max-width: 1400px;
+        }
+
+        /* Welcome Message Styling */
+        .welcome-message {
+            margin-right: 1rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 85, 0, 0.1);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 85, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .welcome-message:hover {
+            background: rgba(255, 85, 0, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .welcome-text {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .welcome-text strong {
+            color: var(--orange-accent);
+            font-weight: 600;
+        }
+
+        /* User dropdown menu */
+        .user-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--orange-accent), var(--orange-hover));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.1);
+            border-color: var(--orange-accent);
+            box-shadow: 0 0 0 3px rgba(255, 85, 0, 0.2);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 8px 0;
+            min-width: 180px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            margin-top: 8px;
+        }
+
+        .user-dropdown:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 8px 16px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 85, 0, 0.1);
+            color: var(--orange-accent);
+            text-decoration: none;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 4px 0;
+        }
+
+        /* Status indicator */
+        .status-online {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 10px;
+            height: 10px;
+            background: #22c55e;
+            border: 2px solid var(--bg-primary);
+            border-radius: 50%;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 991px) {
+            .navbar {
+                padding: 0 1rem;
+            }
+
+            .search-form {
+                margin-left: 0;
+                margin-top: 1rem;
+                width: 100%;
+            }
+
+            .search-input {
+                width: 100%;
+                flex: 1;
+            }
+
+            .navbar-collapse {
+                background: rgba(26, 26, 26, 0.98);
+                border-radius: 12px;
+                margin-top: 1rem;
+                padding: 1rem;
+                border: 1px solid var(--border-color);
+            }
+
+            .welcome-message {
+                display: block !important;
+                margin: 0.5rem 0;
+                text-align: center;
+            }
+
+            .user-dropdown .dropdown-menu {
+                position: static;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                box-shadow: none;
+                border: none;
+                background: transparent;
+                margin-top: 0.5rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .navbar {
+                padding: 0 0.75rem;
+            }
+
+            .navbar-brand {
+                font-size: 1.25rem;
+            }
+
+            .search-input {
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+        }
+
+        /* Loading Animation */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--text-muted);
+            border-radius: 50%;
+            border-top-color: var(--orange-accent);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--orange-accent);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--orange-hover);
+        }
+
+        /* Focus styles for accessibility */
+        .btn:focus,
+        .form-control:focus,
+        .nav-link:focus {
+            box-shadow: 0 0 0 3px rgba(255, 85, 0, 0.2);
+        }
+
+        /* Smooth transitions for all interactive elements */
+        a, button, input, .nav-link {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Enhanced animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes ripple {
+            to {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+
+        .dropdown-menu {
+    display: none;
+}
+.dropdown-menu.show {
+    display: block;
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+    </style>
+</head>
+<body>
+    <!-- Enhanced Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <!-- Brand -->
+        <a class="navbar-brand" href="{% url 'home' %}">Suno 🎵</a>
+        
+        <!-- Mobile Toggle -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" 
+                aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <!-- Navbar Content -->
+        <div class="collapse navbar-collapse" id="navbarContent">
+            <!-- Navigation Links -->
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'home' %}">
+                        🎧 All Songs
+                    </a>
+                </li>
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'my_songs' %}">
+                            🎤 My Songs
+                        </a>
+                    </li>
+                    <!-- Mobile logout - visible on small screens -->
+                    <li class="nav-item d-lg-none">
+                        <a class="nav-link" href="{% url 'logout' %}">
+                            👋 Logout
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'signup' %}">
+                            ✨ Sign Up
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">
+                            🔐 Login
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+
+            <!-- User Section -->
+            {% if user.is_authenticated %}
+                <div class="d-flex align-items-center">
+                    <!-- Welcome Message (Desktop) -->
+                    <div class="welcome-message d-none d-lg-block">
+                        <span class="welcome-text">Welcome back, <strong>{{ user.username }}</strong>! 👋</span>
+                    </div>
+                    
+                    <!-- User Dropdown -->
+                    <div class="user-dropdown d-none d-lg-block">
+                        <div class="user-avatar" title="{{ user.username }}">
+                            {{ user.username|first|upper }}
+                            <div class="status-online"></div>
+                        </div>
+                        <div class="dropdown-menu">
+                            <a href="{% url 'my_songs' %}" class="dropdown-item">
+                                🎤 My Songs
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                📊 Analytics
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="{% url 'logout' %}" class="dropdown-item">
+                                👋 Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            
+            <!-- Search Form -->
+            <form class="search-form" method="get" action="{% url 'home' %}">
+                <input class="search-input" type="search" name="q" 
+                       placeholder="Search songs, artists..." 
+                       aria-label="Search songs"
+                       value="{{ request.GET.q|default:'' }}">
+                <button class="search-btn" type="submit">
+                    🔍 Search
+                </button>
+            </form>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        {% block body %}{% endblock %}
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Enhanced JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add active class to current page nav link
+            const currentPath = window.location.pathname;
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Enhanced search functionality
+            const searchForm = document.querySelector('.search-form');
+            const searchInput = document.querySelector('.search-input');
+            const searchBtn = document.querySelector('.search-btn');
+            
+            if (searchForm && searchInput && searchBtn) {
+                // Add loading state to search
+                searchForm.addEventListener('submit', function() {
+                    searchBtn.innerHTML = '<span class="loading-spinner"></span> Searching...';
+                    searchBtn.disabled = true;
+                });
+                
+                // Clear search functionality
+                if (searchInput.value) {
+                    const clearBtn = document.createElement('button');
+                    clearBtn.type = 'button';
+                    clearBtn.innerHTML = '✕';
+                    clearBtn.className = 'search-clear';
+                    clearBtn.title = 'Clear search';
+                    clearBtn.onclick = function() {
+                        searchInput.value = '';
+                        window.location.href = searchForm.action;
+                    };
+                    searchForm.appendChild(clearBtn);
+                }
+            }
+            
+            // Smooth scroll for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+           const userAvatar = document.querySelector('.user-avatar');
+const dropdownMenu = document.querySelector('.user-dropdown .dropdown-menu');
+
+if (userAvatar && dropdownMenu) {
+    userAvatar.addEventListener('click', function (e) {
+        e.stopPropagation();
+        dropdownMenu.classList.toggle('show');
+    });
+
+    document.addEventListener('click', function () {
+        dropdownMenu.classList.remove('show');
+    });
+}
+
+
+            // Add ripple effect to buttons
+            document.querySelectorAll('.search-btn, .user-avatar').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+                    
+                    ripple.style.cssText = `
+                        position: absolute;
+                        width: ${size}px;
+                        height: ${size}px;
+                        left: ${x}px;
+                        top: ${y}px;
+                        background: rgba(255, 255, 255, 0.3);
+                        border-radius: 50%;
+                        transform: scale(0);
+                        animation: ripple 0.6s ease-out;
+                        pointer-events: none;
+                    `;
+                    
+                    this.style.position = 'relative';
+                    this.style.overflow = 'hidden';
+                    this.appendChild(ripple);
+                    
+                    setTimeout(() => {
+                        ripple.remove();
+                    }, 600);
+                });
+            });
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + K to focus search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                const searchInput = document.querySelector('.search-input');
+                if (searchInput) {
+                    searchInput.focus();
+                    searchInput.select();
+                }
+            }
+            
+            // Escape to clear search
+            if (e.key === 'Escape') {
+                const searchInput = document.querySelector('.search-input');
+                if (searchInput && document.activeElement === searchInput) {
+                    searchInput.blur();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
